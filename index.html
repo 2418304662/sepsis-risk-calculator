@@ -349,7 +349,7 @@ function totalPoints(){ return VARS.reduce((s,v)=>s+pointsFor(v,state.values[v.k
 function lpOf(tp){ return CONFIG.lp0 + tp/SCALE; }
 function probability(tp){ return 1/(1+Math.exp(-lpOf(tp))); }
 /* ---------- header ---------- */
-(function(){
+function renderHeader(){
   $('badgeN').innerHTML = VARS.length + (isEn()?' variables':' 变量');
   if(CONFIG.perf){
     $('badgeAuc').innerHTML = 'AUC ' + fmt(CONFIG.perf.auc,3) +
@@ -372,7 +372,7 @@ function probability(tp){ return 1/(1+Math.exp(-lpOf(tp))); }
     '<span class="c"># linear predictor &amp; probability</span>\n' +
     'LP = β<sub>0</sub> + Σ β<sub>i</sub>X<sub>i</sub> = ' + fmt(CONFIG.intercept,4) + ' + <span class="k">' + fmt(BASE_SUM,5) + '</span> + TotalPoints / ' + fmt(SCALE,4) + '\n' +
     'P = 1 / (1 + exp(−LP))';
-})();
+}
 /* ---------- inputs ---------- */
 function buildFields(){
   const host = $('fields'); host.innerHTML = '';
@@ -483,7 +483,7 @@ function setLang(lang){
   document.documentElement.lang = lang==='en'?'en':'zh-CN';
   $('btnZh').classList.toggle('active',lang==='zh');
   $('btnEn').classList.toggle('active',lang==='en');
-  buildFields(); buildCoefTable(); render();
+  renderHeader(); buildFields(); buildCoefTable(); render();
 }
 $('btnZh').addEventListener('click',()=>setLang('zh'));
 $('btnEn').addEventListener('click',()=>setLang('en'));
