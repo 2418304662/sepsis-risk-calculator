@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logistic 预测模型 · 在线计算器</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+:root{
+  --bg:#f4f6fb; --card:#fff; --ink:#162034; --muted:#64748b; --line:#e6eaf2;
+  --line-soft:#f0f3f9; --brand:#2563eb; --brand-dark:#1d4ed8; --brand-soft:#eff5ff;
+  --teal:#0e7490; --low:#0f9d58; --mid:#e08b00; --high:#d93025;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 10px 30px rgba(16,24,40,.06); --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+.app{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+.lang-en{display:none}
+body.en .lang-zh{display:none}
+body.en .lang-en{display:inline}
+header.top{background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 55%,#0e7490 100%);color:#fff;
+  border-radius:var(--radius);padding:26px 30px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+header.top:after{content:"";position:absolute;right:-60px;top:-80px;width:280px;height:280px;
+  border:1px solid rgba(255,255,255,.18);border-radius:50%}
+header.top:before{content:"";position:absolute;right:20px;top:40px;width:170px;height:170px;
+  border:1px solid rgba(255,255,255,.14);border-radius:50%}
+.top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;position:relative;z-index:1}
+h1{margin:0 0 6px;font-size:25px;letter-spacing:.3px;font-weight:700}
+.subtitle{margin:0;opacity:.88;font-size:13.5px;max-width:650px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);
+  border:1px solid rgba(255,255,255,.25);padding:4px 10px;border-radius:999px;font-size:11.5px}
+.lang-switch{display:flex;background:rgba(255,255,255,.14);border-radius:8px;padding:3px;flex-shrink:0;
+  border:1px solid rgba(255,255,255,.2)}
+.lang-switch button{border:0;background:transparent;color:rgba(255,255,255,.8);padding:5px 12px;
+  border-radius:6px;cursor:pointer;font-size:12px;font-weight:600}
+.lang-switch button.active{background:#fff;color:#1e3a8a}
+.grid-main{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-top:18px}
+@media(max-width:900px){.grid-main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:22px 24px}
+.card h2{margin:0 0 4px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:9px}
+.card h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--brand);flex-shrink:0}
+.card h2.teal .dot{background:var(--teal)}
+.card .hint{margin:0 0 18px;font-size:12px;color:var(--muted)}
+.field{padding:11px 0;border-bottom:1px solid var(--line-soft)}
+.field:last-child{border-bottom:0;padding-bottom:2px}
+.field-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:7px}
+.fname{font-size:13.5px;font-weight:600}
+.fen{font-size:11px;color:var(--muted);font-weight:400;margin-left:5px}
+.fmeta{font-size:11px;color:var(--muted);margin-left:6px}
+.fval{display:flex;align-items:center;gap:5px}
+.fval input[type=number]{width:74px;border:1px solid var(--line);border-radius:7px;padding:5px 8px;
+  font-size:13px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);background:#fff}
+.fval input[type=number]:focus{outline:2px solid var(--brand-soft);border-color:var(--brand)}
+.unit{font-size:11px;color:var(--muted);min-width:26px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:5px;
+  background:linear-gradient(90deg,var(--brand) var(--pct,50%),#e8edf6 var(--pct,50%));outline:none;cursor:pointer;margin:2px 0 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;
+  background:#fff;border:3px solid var(--brand);box-shadow:0 1px 4px rgba(0,0,0,.18);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:#fff;
+  border:3px solid var(--brand);cursor:pointer}
+.range-label{display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;margin-top:2px;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;background:#fff;color:var(--muted);padding:5px 14px;font-size:12px;cursor:pointer;font-weight:600;transition:.15s}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.active{background:var(--brand);color:#fff}
+.result-top{display:flex;gap:12px;margin-bottom:14px}
+.metric{flex:1;background:#f8faff;border:1px solid var(--line);border-radius:11px;padding:13px 14px}
+.metric.primary{background:linear-gradient(140deg,#eff5ff,#f5f9ff);border-color:#d5e4ff}
+.metric .label{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.2px}
+.metric .value{font-size:28px;font-weight:750;line-height:1.2;font-variant-numeric:tabular-nums;margin-top:3px;color:var(--brand-dark)}
+.metric.primary .value{font-size:34px}
+.metric .value small{font-size:14px;font-weight:600;color:var(--muted);margin-left:3px}
+.metric .sub{font-size:10.5px;color:var(--muted);margin-top:2px}
+.lp-line{font-size:11.5px;color:var(--muted);background:#f8faff;border:1px solid var(--line);
+  border-radius:8px;padding:8px 12px;margin-bottom:14px;font-variant-numeric:tabular-nums}
+.lp-line b{color:var(--ink)}
+.gauge-wrap{margin:4px 0 18px}
+.gauge-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:5px}
+.gauge{height:11px;border-radius:999px;background:linear-gradient(90deg,#22c55e 0%,#eab308 50%,#ef4444 100%);position:relative}
+.gauge .needle{position:absolute;top:-5px;width:4px;height:21px;background:#fff;border:2px solid #1e293b;
+  border-radius:3px;transform:translateX(-50%);transition:left .25s ease;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.risk-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:700;margin-bottom:14px}
+.risk-chip .pulse{width:8px;height:8px;border-radius:50%;background:currentColor}
+.risk-low{background:#e8f8ef;color:var(--low)}
+.risk-mid{background:#fff5e2;color:var(--mid)}
+.risk-high{background:#fdecea;color:var(--high)}
+.breakdown-title{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 9px;letter-spacing:.2px}
+.bd-row{display:grid;grid-template-columns:92px 1fr 58px;align-items:center;gap:9px;margin-bottom:7px;font-size:11.5px}
+.bd-name{color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd-track{height:8px;background:#eef2f8;border-radius:999px;overflow:hidden}
+.bd-fill{height:100%;background:linear-gradient(90deg,#60a5fa,#2563eb);border-radius:999px;transition:width .25s ease}
+.bd-val{text-align:right;font-variant-numeric:tabular-nums;color:#334155;font-weight:600}
+.nomo-section{margin-top:18px}
+.nomo-table{width:100%;border-collapse:collapse;font-size:12px}
+.nomo-table th{text-align:left;font-size:10.5px;color:var(--muted);font-weight:700;padding:0 8px 9px;
+  border-bottom:1px solid var(--line);letter-spacing:.3px}
+.nomo-table td{padding:10px 8px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.nomo-table tr:last-child td{border-bottom:0}
+.nomo-track{position:relative;height:22px;background:linear-gradient(90deg,#e8f1ff,#dbeafe);border-radius:5px;min-width:160px}
+.nomo-track .scale{position:absolute;top:0;bottom:0;width:1px;background:rgba(37,99,235,.18)}
+.nomo-mark{position:absolute;top:-3px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;
+  border-top:8px solid var(--brand-dark);transform:translateX(-50%);transition:left .25s ease}
+.nomo-mark:after{content:"";position:absolute;left:-1px;top:8px;width:2px;height:17px;background:var(--brand-dark)}
+.nomo-pts{font-variant-numeric:tabular-nums;font-weight:700;color:var(--brand-dark);white-space:nowrap}
+.nomo-val{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+details.card{margin-top:18px}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary .arrow{color:var(--muted);font-size:13px;transition:transform .2s}
+details[open] summary .arrow{transform:rotate(180deg)}
+details.card > .detail-body{padding-top:16px}
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.set-box{background:#f8faff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.set-box h3{margin:0 0 4px;font-size:12.5px;font-weight:700}
+.set-box p{margin:0 0 11px;font-size:11px;color:var(--muted);line-height:1.5}
+.set-box label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+.set-box input[type=number]{width:100%;border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-size:13px;background:#fff}
+.set-box input[type=number]:focus{outline:2px solid var(--brand-soft);border-color:var(--brand)}
+.inline-two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.mini-btn{margin-top:10px;width:100%;border:1px solid var(--brand);background:var(--brand-soft);color:var(--brand-dark);
+  border-radius:7px;padding:7px;font-size:11.5px;font-weight:700;cursor:pointer}
+.mini-btn:hover{background:#dfeaff}
+.auto-tag{display:inline-block;background:#e8f8ef;color:var(--low);font-size:10px;font-weight:700;
+  padding:2px 8px;border-radius:999px;margin-left:6px}
+.note{margin-top:12px;padding:11px 14px;background:#fffbeb;border:1px solid #fde68a;border-radius:9px;
+  font-size:11.5px;color:#92400e;line-height:1.6}
+.formula{background:#0f172a;color:#dbeafe;border-radius:10px;padding:15px 18px;margin:12px 0;
+  font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:11.5px;line-height:1.8;overflow-x:auto}
+.formula .k{color:#7dd3fc}
+.formula .c{color:#94a3b8}
+.tbl-coef{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+.tbl-coef th,.tbl-coef td{border:1px solid var(--line);padding:6px 9px;text-align:right}
+.tbl-coef th{background:#f8faff;color:var(--muted);font-weight:700;font-size:10.5px}
+.tbl-coef th:first-child,.tbl-coef td:first-child{text-align:left}
+.tbl-coef td.neg{color:#b45309}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.btn{border:1px solid var(--line);background:#fff;color:#334155;border-radius:8px;padding:8px 14px;
+  font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
+.btn:hover{border-color:#cbd5e1;background:#f8fafc}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-dark)}
+footer{text-align:center;font-size:11px;color:#94a3b8;margin-top:26px;line-height:1.8}
+@media print{
+  body{background:#fff}.app{max-width:none;padding:0}
+  header.top{box-shadow:none;border-radius:0}
+  .card{box-shadow:none;break-inside:avoid}
+  .actions,.lang-switch,details.card{display:none!important}
+  input[type=range]{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="top-row">
+    <div>
+      <h1>
+        <span class="lang-zh">Logistic 预测模型 · 在线计算器</span>
+        <span class="lang-en">Logistic Prediction Model · Online Calculator</span>
+      </h1>
+      <p class="subtitle">
+        <span class="lang-zh">参数直接读取自训练好的 Logistic 模型（截距、系数、变量范围），输入 7 项临床变量即可获得总积分、线性预测值与绝对预测概率。</span>
+        <span class="lang-en">Parameters loaded directly from the trained logistic model (intercept, coefficients, variable ranges). Enter 7 clinical variables to obtain total points, linear predictor and absolute predicted probability.</span>
+      </p>
+      <div class="badges">
+        <span class="badge">Logistic regression</span>
+        <span class="badge" id="badgeN">7 <span class="lang-zh">变量</span><span class="lang-en">variables</span></span>
+        <span class="badge" id="badgeAuc"></span>
+      </div>
+    </div>
+    <div class="lang-switch">
+      <button id="btnZh" class="active">中文</button>
+      <button id="btnEn">EN</button>
+    </div>
+  </div>
+</header>
+<div class="grid-main">
+  <section class="card">
+    <h2><span class="dot"></span><span class="lang-zh">输入变量</span><span class="lang-en">Input Variables</span></h2>
+    <p class="hint">
+      <span class="lang-zh">拖动滑块或直接输入数值；二分类变量请选择是/否。取值范围来自训练集实测。</span>
+      <span class="lang-en">Drag the sliders or type a value; select Yes/No for binary variables. Ranges are observed values in the training set.</span>
+    </p>
+    <div id="fields"></div>
+    <div class="actions">
+      <button class="btn primary" id="btnExample">
+        <span class="lang-zh">填入训练集典型病例</span><span class="lang-en">Load typical case</span>
+      </button>
+      <button class="btn" id="btnReset">
+        <span class="lang-zh">恢复中位数</span><span class="lang-en">Reset to medians</span>
+      </button>
+    </div>
+  </section>
+  <section class="card">
+    <h2 class="teal"><span class="dot"></span><span class="lang-zh">预测结果</span><span class="lang-en">Prediction Result</span></h2>
+    <p class="hint">
+      <span class="lang-zh">截距与系数已内置，结果随输入实时更新</span>
+      <span class="lang-en">Intercept and coefficients are embedded; results update instantly</span>
+    </p>
+    <div class="result-top">
+      <div class="metric">
+        <div class="label"><span class="lang-zh">总积分</span><span class="lang-en">Total Points</span></div>
+        <div class="value" id="outPoints">0.0</div>
+        <div class="sub" id="outPointsPct">0.0% of maximum</div>
+      </div>
+      <div class="metric primary">
+        <div class="label"><span class="lang-zh">预测概率</span><span class="lang-en">Predicted Probability</span></div>
+        <div class="value" id="outProb">—</div>
+        <div class="sub" id="outProbSub">
+          <span class="lang-zh">P(class = 1)</span><span class="lang-en">P(class = 1)</span>
+        </div>
+      </div>
+    </div>
+    <div class="lp-line">
+      LP = β₀ + ΣβᵢXᵢ = <b id="outLp">0.000</b>
+      &nbsp;·&nbsp; β₀ = <b id="outIntercept">0.000</b>
+    </div>
+    <div class="gauge-wrap">
+      <div class="gauge"><div class="needle" id="needle" style="left:50%"></div></div>
+      <div class="gauge-labels"><span>0%</span><span>50%</span><span>100%</span></div>
+    </div>
+    <div class="risk-chip risk-low" id="riskChip">
+      <span class="pulse"></span><span id="riskText"></span>
+    </div>
+    <div class="breakdown-title">
+      <span class="lang-zh">各变量得分贡献</span><span class="lang-en">Points contribution by variable</span>
+    </div>
+    <div id="breakdown"></div>
+  </section>
+</div>
+<section class="card nomo-section">
+  <h2><span class="dot"></span><span class="lang-zh">列线图刻度对照</span><span class="lang-en">Nomogram Scale View</span></h2>
+  <p class="hint">
+    <span class="lang-zh">箭头表示当前取值在变量轴上的位置；右侧为该变量获得的积分。负系数变量的轴方向已反转。</span>
+    <span class="lang-en">The arrow marks the current value on each axis; the right column shows earned points. Axes for negative coefficients are reversed.</span>
+  </p>
+  <table class="nomo-table">
+    <thead>
+      <tr>
+        <th style="width:150px"><span class="lang-zh">变量</span><span class="lang-en">Variable</span></th>
+        <th style="width:90px"><span class="lang-zh">当前值</span><span class="lang-en">Value</span></th>
+        <th><span class="lang-zh">变量轴（最小 → 最大）</span><span class="lang-en">Axis (min → max)</span></th>
+        <th style="width:110px;text-align:right"><span class="lang-zh">得分</span><span class="lang-en">Points</span></th>
+      </tr>
+    </thead>
+    <tbody id="nomoBody"></tbody>
+  </table>
+</section>
+<details class="card">
+  <summary>
+    <h2 style="margin:0"><span class="dot"></span><span class="lang-zh">模型参数与设置</span><span class="lang-en">Model Parameters &amp; Settings</span></h2>
+    <span class="arrow">▼</span>
+  </summary>
+  <div class="detail-body">
+    <div class="settings-grid">
+      <div class="set-box">
+        <h3>
+          <span class="lang-zh">截距 β₀</span><span class="lang-en">Intercept β₀</span>
+          <span class="auto-tag"><span class="lang-zh">已自动读取</span><span class="lang-en">Auto-loaded</span></span>
+        </h3>
+        <p>
+          <span class="lang-zh">来自 logistic_model.pkl 的 const 项。一般无需修改。</span>
+          <span class="lang-en">From the const term of logistic_model.pkl. Normally no change needed.</span>
+        </p>
+        <label for="intercept">Intercept (β₀)</label>
+        <input type="number" id="intercept" step="0.0001">
+      </div>
+      <div class="set-box">
+        <h3>
+          <span class="lang-zh">风险分层阈值 (%)</span><span class="lang-en">Risk thresholds (%)</span>
+        </h3>
+        <p>
+          <span class="lang-zh">仅用于展示分级颜色，可按论文标准调整。</span>
+          <span class="lang-en">For display only; adjust to match your paper.</span>
+        </p>
+        <div class="inline-two">
+          <div><label><span class="lang-zh">低/中分界</span><span class="lang-en">Low / mid</span></label><input type="number" id="thrLow" value="10" step="1"></div>
+          <div><label><span class="lang-zh">中/高分界</span><span class="lang-en">Mid / high</span></label><input type="number" id="thrHigh" value="50" step="1"></div>
+        </div>
+        <button class="mini-btn" id="btnThr">
+          <span class="lang-zh">应用阈值</span><span class="lang-en">Apply thresholds</span>
+        </button>
+      </div>
+    </div>
+    <div class="note" id="modelNote"></div>
+  </div>
+</details>
+<details class="card">
+  <summary>
+    <h2 style="margin:0"><span class="dot"></span><span class="lang-zh">计算方法与公式（可放入论文方法学）</span><span class="lang-en">Methods &amp; Formulas (for manuscript)</span></h2>
+    <span class="arrow">▼</span>
+  </summary>
+  <div class="detail-body">
+    <div class="formula" id="formulaBox"></div>
+    <table class="tbl-coef">
+      <thead>
+        <tr>
+          <th><span class="lang-zh">变量</span><span class="lang-en">Variable</span></th>
+          <th>β</th><th>Min</th><th>Max</th>
+          <th><span class="lang-zh">积分跨度</span><span class="lang-en">Points span</span></th>
+          <th>|β|×range</th>
+        </tr>
+      </thead>
+      <tbody id="coefBody"></tbody>
+    </table>
+    <div class="actions">
+      <button class="btn" id="btnCopyZh"><span class="lang-zh">复制中文方法学描述</span><span class="lang-en">Copy Chinese methods text</span></button>
+      <button class="btn" id="btnCopyEn">Copy English methods text</button>
+    </div>
+  </div>
+</details>
+<div class="actions" style="margin-top:18px">
+  <button class="btn primary" id="btnPrint">
+    <span class="lang-zh">打印 / 导出 PDF</span><span class="lang-en">Print / Save as PDF</span>
+  </button>
+</div>
+<footer>
+  <span class="lang-zh">仅供科研与临床参考，不作为独立诊断或治疗依据。模型参数来自所附 Logistic 模型文件。</span>
+  <span class="lang-en">For research and clinical reference only; not a standalone diagnostic tool. Model parameters are loaded from the accompanying logistic model file.</span>
+</footer>
+</div>
+<script>
+"use strict";
+const CONFIG = {"vars": [{"key": "age", "zh": "年龄", "en": "Age", "unitZh": "岁", "unitEn": "years", "beta": -0.016014453252920124, "min": 18.0, "max": 98.0, "span": 18.65532161882288, "binary": false, "step": 1, "default": 68.0}, {"key": "diabetes", "zh": "糖尿病", "en": "Diabetes", "unitZh": "", "unitEn": "", "beta": -0.18300973104503407, "min": 0.0, "max": 1.0, "span": 2.664862591700443, "binary": true, "step": 1, "default": 0.0}, {"key": "malignant_cancer", "zh": "恶性肿瘤", "en": "Malignant cancer", "unitZh": "", "unitEn": "", "beta": 0.24160728830108297, "min": 0.0, "max": 1.0, "span": 3.5181201611476323, "binary": true, "step": 1, "default": 0.0}, {"key": "hematocrit", "zh": "红细胞压积", "en": "Hematocrit", "unitZh": "%", "unitEn": "%", "beta": 0.015543143398748892, "min": 9.1, "max": 64.6, "span": 12.56123887301154, "binary": false, "step": 1, "default": 33.3}, {"key": "resp_rate", "zh": "呼吸频率", "en": "Respiratory rate", "unitZh": "次/分", "unitEn": "/min", "beta": 0.024254511185620584, "min": 2.0, "max": 64.0, "span": 21.897011861098164, "binary": false, "step": 1, "default": 19.0}, {"key": "heart_rate", "zh": "心率", "en": "Heart rate", "unitZh": "次/分", "unitEn": "/min", "beta": 0.04459422713264575, "min": 28.0, "max": 182.0, "span": 100.0, "binary": false, "step": 1, "default": 88.0}, {"key": "meanbp", "zh": "平均血压", "en": "Mean BP", "unitZh": "mmHg", "unitEn": "mmHg", "beta": 0.012945188490706814, "min": 1.0, "max": 277.0, "span": 52.02571986646046, "binary": false, "step": 1, "default": 83.0}], "intercept": -5.031818995193176, "lp0": -5.332709969519739, "baseSum": -0.3008909743265624, "scale": 14.5613163654379, "maxSpan": 6.867510978427445, "maxPoints": 211.32227497224113, "perf": {"auc": 0.7366218563911202, "lo": 0.7261312212491079, "hi": 0.7471124915331325}};
+const VARS = CONFIG.vars;
+const state = {
+  lang:'zh', values:{}, intercept:CONFIG.intercept,
+  thrLow:10, thrHigh:50, baseIntercept:CONFIG.intercept
+};
+VARS.forEach(v => state.values[v.key] = v.default);
+const SCALE = CONFIG.scale;
+const BASE_SUM = CONFIG.baseSum;
+const MAX_POINTS = CONFIG.maxPoints;
+const $ = id => document.getElementById(id);
+function isEn(){ return state.lang === 'en'; }
+function varName(v){ return isEn() ? v.en : v.zh; }
+function unitOf(v){ return isEn() ? v.unitEn : v.unitZh; }
+function clamp(n,lo,hi){ return Math.min(hi,Math.max(lo,n)); }
+function fmt(n,d){ return Number(n).toFixed(d); }
+function pointsFor(v,val){
+  const r = (val - v.min)/(v.max - v.min);
+  return v.beta >= 0 ? v.span*r : v.span*(1-r);
+}
+function totalPoints(){ return VARS.reduce((s,v)=>s+pointsFor(v,state.values[v.key]),0); }
+function lpOf(tp){ return CONFIG.lp0 + tp/SCALE; }
+function probability(tp){ return 1/(1+Math.exp(-lpOf(tp))); }
+/* ---------- header ---------- */
+(function(){
+  $('badgeN').innerHTML = VARS.length + (isEn()?' variables':' 变量');
+  if(CONFIG.perf){
+    $('badgeAuc').innerHTML = 'AUC ' + fmt(CONFIG.perf.auc,3) +
+      ' (95% CI ' + fmt(CONFIG.perf.lo,3) + '–' + fmt(CONFIG.perf.hi,3) + ')';
+  }
+  $('intercept').value = fmt(CONFIG.intercept,4);
+  $('modelNote').innerHTML =
+    '<b>' + (isEn()?'Embedded model parameters':'已内置模型参数') + '：</b>' +
+    'β₀ = ' + fmt(CONFIG.intercept,4) +
+    ' &nbsp;·&nbsp; max|β|×range = ' + fmt(CONFIG.maxSpan,4) +
+    ' &nbsp;·&nbsp; S = ' + fmt(SCALE,4) +
+    ' &nbsp;·&nbsp; Σβ·x_ref = ' + fmt(BASE_SUM,5) +
+    ' &nbsp;·&nbsp; ' + (isEn()?'max total points':'最大总积分') + ' = ' + fmt(MAX_POINTS,2);
+  $('formulaBox').innerHTML =
+    '<span class="c"># scaling factor (largest |β|×range = 100 points)</span>\n' +
+    'S = 100 / max<sub>j</sub>(|β<sub>j</sub>| × range<sub>j</sub>) = 100 / ' + fmt(CONFIG.maxSpan,4) + ' = <span class="k">' + fmt(SCALE,4) + '</span>\n\n' +
+    '<span class="c"># points for variable i</span>\n' +
+    'β<sub>i</sub> &gt; 0 : Points<sub>i</sub> = S × β<sub>i</sub> × (X<sub>i</sub> − X<sub>min,i</sub>)\n' +
+    'β<sub>i</sub> &lt; 0 : Points<sub>i</sub> = S × |β<sub>i</sub>| × (X<sub>max,i</sub> − X<sub>i</sub>)\n\n' +
+    '<span class="c"># linear predictor &amp; probability</span>\n' +
+    'LP = β<sub>0</sub> + Σ β<sub>i</sub>X<sub>i</sub> = ' + fmt(CONFIG.intercept,4) + ' + <span class="k">' + fmt(BASE_SUM,5) + '</span> + TotalPoints / ' + fmt(SCALE,4) + '\n' +
+    'P = 1 / (1 + exp(−LP))';
+})();
+/* ---------- inputs ---------- */
+function buildFields(){
+  const host = $('fields'); host.innerHTML = '';
+  VARS.forEach(v => {
+    const row = document.createElement('div'); row.className = 'field';
+    if(v.binary){
+      row.innerHTML = '<div class="field-head">' +
+        '<div><span class="fname">'+varName(v)+'</span><span class="fen">'+v.en+'</span></div>' +
+        '<div class="seg" id="seg-'+v.key+'">' +
+          '<button type="button" data-val="'+v.min+'">'+(isEn()?'No':'否')+'</button>' +
+          '<button type="button" data-val="'+v.max+'">'+(isEn()?'Yes':'是')+'</button>' +
+        '</div></div>';
+      host.appendChild(row);
+      row.querySelectorAll('.seg button').forEach(b=>{
+        b.addEventListener('click',()=>{
+          state.values[v.key]=Number(b.dataset.val); syncBinary(v); render();
+        });
+      });
+      syncBinary(v);
+    }else{
+      row.innerHTML = '<div class="field-head">' +
+        '<div><span class="fname">'+varName(v)+'</span><span class="fen">'+v.en+'</span>' +
+          '<span class="fmeta">'+v.min+'–'+v.max+'</span></div>' +
+        '<div class="fval"><input type="number" id="num-'+v.key+'" step="'+v.step+'" min="'+v.min+'" max="'+v.max+'">' +
+          '<span class="unit">'+unitOf(v)+'</span></div></div>' +
+        '<input type="range" id="rng-'+v.key+'" min="'+v.min+'" max="'+v.max+'" step="'+v.step+'">' +
+        '<div class="range-label"><span>'+v.min+'</span><span>'+v.max+'</span></div>';
+      host.appendChild(row);
+      const num=$('num-'+v.key), rng=$('rng-'+v.key);
+      num.value=state.values[v.key]; rng.value=state.values[v.key];
+      num.addEventListener('input',()=>{
+        let val=parseFloat(num.value); if(isNaN(val))return;
+        val=clamp(val,v.min,v.max); state.values[v.key]=val; rng.value=val; render();
+      });
+      num.addEventListener('change',()=>{ num.value=state.values[v.key]; });
+      rng.addEventListener('input',()=>{
+        state.values[v.key]=parseFloat(rng.value); num.value=state.values[v.key]; render();
+      });
+    }
+  });
+}
+function syncBinary(v){
+  const seg=$('seg-'+v.key); if(!seg)return;
+  seg.querySelectorAll('button').forEach(b=>{
+    b.classList.toggle('active', Number(b.dataset.val)===state.values[v.key]);
+  });
+}
+/* ---------- render ---------- */
+function render(){
+  VARS.forEach(v=>{
+    if(v.binary)return;
+    const rng=$('rng-'+v.key), num=$('num-'+v.key); if(!rng)return;
+    rng.value=state.values[v.key];
+    if(document.activeElement!==num) num.value=state.values[v.key];
+    rng.style.setProperty('--pct',((state.values[v.key]-v.min)/(v.max-v.min)*100)+'%');
+  });
+  const tp=totalPoints(), p=probability(tp);
+  $('outPoints').innerHTML = fmt(tp,1) + '<small>/ '+fmt(MAX_POINTS,1)+'</small>';
+  $('outPointsPct').textContent = fmt(tp/MAX_POINTS*100,1)+'% of maximum';
+  $('outProb').textContent = fmt(p*100,1)+'%';
+  $('outLp').textContent = fmt(lpOf(tp),4);
+  $('outIntercept').textContent = fmt(CONFIG.intercept,4);
+  $('needle').style.left = clamp(p*100,1,99)+'%';
+  const chip=$('riskChip'), txt=$('riskText');
+  chip.className='risk-chip ';
+  if(p*100<state.thrLow){
+    chip.className+='risk-low';
+    txt.innerHTML=(isEn()?'Low risk (<':'低风险 (<')+state.thrLow+'%)';
+  }else if(p*100<state.thrHigh){
+    chip.className+='risk-mid';
+    txt.innerHTML=(isEn()?'Intermediate risk (':'中风险 (')+state.thrLow+'–'+state.thrHigh+'%)';
+  }else{
+    chip.className+='risk-high';
+    txt.innerHTML=(isEn()?'High risk (≥':'高风险 (≥')+state.thrHigh+'%)';
+  }
+  $('breakdown').innerHTML = VARS.map(v=>{
+    const pts=pointsFor(v,state.values[v.key]);
+    return '<div class="bd-row">' +
+      '<div class="bd-name" title="'+varName(v)+'">'+varName(v)+'</div>' +
+      '<div class="bd-track"><div class="bd-fill" style="width:'+(pts/v.span*100)+'%"></div></div>' +
+      '<div class="bd-val">'+fmt(pts,1)+'</div></div>';
+  }).join('');
+  $('nomoBody').innerHTML = VARS.map(v=>{
+    const pts=pointsFor(v,state.values[v.key]);
+    const pos=v.beta>=0
+      ? (state.values[v.key]-v.min)/(v.max-v.min)*100
+      : (v.max-state.values[v.key])/(v.max-v.min)*100;
+    const marks=[0,25,50,75,100].map(x=>'<div class="scale" style="left:'+x+'%"></div>').join('');
+    return '<tr>' +
+      '<td><div style="font-weight:600">'+varName(v)+'</div><div style="font-size:10px;color:#94a3b8">'+v.en+'</div></td>' +
+      '<td class="nomo-val">'+state.values[v.key]+' <span style="color:#94a3b8;font-weight:400;font-size:10px">'+unitOf(v)+'</span></td>' +
+      '<td><div class="nomo-track">'+marks+'<div class="nomo-mark" style="left:'+pos+'%"></div></div></td>' +
+      '<td class="nomo-pts" style="text-align:right">'+fmt(pts,2)+' / '+fmt(v.span,2)+'</td></tr>';
+  }).join('');
+}
+function buildCoefTable(){
+  $('coefBody').innerHTML = VARS.map(v=>
+    '<tr><td>'+varName(v)+' ('+v.en+')</td>' +
+    '<td'+(v.beta<0?' class="neg"':'')+'>'+fmt(v.beta,4)+'</td>' +
+    '<td>'+v.min+'</td><td>'+v.max+'</td>' +
+    '<td>'+fmt(v.span,2)+'</td><td>'+fmt(Math.abs(v.beta)*(v.max-v.min),4)+'</td></tr>'
+  ).join('');
+}
+/* ---------- language ---------- */
+function setLang(lang){
+  state.lang=lang;
+  document.body.classList.toggle('en',lang==='en');
+  document.documentElement.lang = lang==='en'?'en':'zh-CN';
+  $('btnZh').classList.toggle('active',lang==='zh');
+  $('btnEn').classList.toggle('active',lang==='en');
+  buildFields(); buildCoefTable(); render();
+}
+$('btnZh').addEventListener('click',()=>setLang('zh'));
+$('btnEn').addEventListener('click',()=>setLang('en'));
+/* ---------- actions ---------- */
+$('btnExample').addEventListener('click',()=>{
+  VARS.forEach(v=>state.values[v.key]=v.default);
+  buildFields(); render();
+});
+$('btnReset').addEventListener('click',()=>{
+  VARS.forEach(v=>state.values[v.key]=v.default);
+  buildFields(); render();
+});
+$('intercept').addEventListener('input',()=>{
+  const val=parseFloat($('intercept').value);
+  if(!isNaN(val)){ state.intercept=val; render(); }
+});
+$('thrLow').addEventListener('input',()=>{
+  const v=parseFloat($('thrLow').value); if(!isNaN(v)){ state.thrLow=v; render(); }
+});
+$('thrHigh').addEventListener('input',()=>{
+  const v=parseFloat($('thrHigh').value); if(!isNaN(v)){ state.thrHigh=v; render(); }
+});
+$('btnThr').addEventListener('click',()=>render());
+$('btnPrint').addEventListener('click',()=>window.print());
+function copyText(text,msg){
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(()=>alert(msg)).catch(()=>fallbackCopy(text,msg));
+  }else fallbackCopy(text,msg);
+}
+function fallbackCopy(text,msg){
+  const ta=document.createElement('textarea'); ta.value=text;
+  ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); alert(msg); }catch(e){ alert('Copy failed: '+e); }
+  document.body.removeChild(ta);
+}
+function methodsZh(){
+  return '预测模型基于多因素 Logistic 回归构建，截距 β₀ = '+fmt(CONFIG.intercept,4)+'。各变量积分按以下公式线性缩放：以 |β|×range 最大的变量作为 100 分参考，缩放系数 S = 100 / '+fmt(CONFIG.maxSpan,4)+' = '+fmt(SCALE,4)+'。对于 β > 0 的变量，Points = S × β × (X − Xmin)；对于 β < 0 的变量，轴方向反转，Points = S × |β| × (Xmax − X)。总积分为各变量积分之和（最大 '+fmt(MAX_POINTS,2)+' 分）。线性预测值 LP = β₀ + '+fmt(BASE_SUM,5)+' + 总积分 / S，预测概率 P = 1 / (1 + exp(−LP))。';
+}
+function methodsEn(){
+  return 'The prediction model was built using multivariable logistic regression with intercept β₀ = '+fmt(CONFIG.intercept,4)+'. Points were linearly scaled, using the variable with the largest |β|×range as the 100-point reference; scaling factor S = 100 / '+fmt(CONFIG.maxSpan,4)+' = '+fmt(SCALE,4)+'. For β > 0, Points = S × β × (X − Xmin); for β < 0 the axis was reversed, Points = S × |β| × (Xmax − X). Total points were summed (maximum '+fmt(MAX_POINTS,2)+'). The linear predictor was LP = β₀ + '+fmt(BASE_SUM,5)+' + total points / S, and P = 1 / (1 + exp(−LP)).';
+}
+$('btnCopyZh').addEventListener('click',()=>copyText(methodsZh(),'中文方法学描述已复制'));
+$('btnCopyEn').addEventListener('click',()=>copyText(methodsEn(),'English methods text copied'));
+setLang('zh');
+</script>
+</body>
+</html>
